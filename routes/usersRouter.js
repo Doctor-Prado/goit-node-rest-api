@@ -3,7 +3,8 @@ import {
     register,
     login,
     logout,
-    current
+    current,
+    updateAvatar
 } from "../controllers/usersControllers.js";
 
 import {
@@ -13,6 +14,7 @@ import {
 
 import validateBody from "../helpers/validateBody.js";
 import authenticate from "../helpers/authenticate.js";
+import upload from "../helpers/upload.js";
 
 const usersRouter = express.Router();
 
@@ -23,5 +25,7 @@ usersRouter.post("/login", validateBody(loginSchema), login);
 usersRouter.post("/logout", authenticate, logout);
 
 usersRouter.get("/current", authenticate, current);
+
+usersRouter.patch("/avatars", authenticate, upload.single("avatar"), updateAvatar);
 
 export default usersRouter;

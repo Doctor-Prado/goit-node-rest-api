@@ -10,6 +10,7 @@ const app = express();
 app.use(morgan("tiny"));
 app.use(cors());
 app.use(express.json());
+app.use(express.static("./public"));
 
 app.use("/api/contacts", contactsRouter);
 app.use("/users", usersRouter)
@@ -19,6 +20,18 @@ app.use((_, res) => {
 });
 
 app.use((err, req, res, next) => {
+  if (err.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({
+      message: "File size must not exceed 5 MB"
+    });
+  }
+
+  if (err.code === "LIMIT_UNEXPECTED_FILE") {
+    return res.status(400).json({
+      message: "Unexpected file field"
+    });
+  }
+
   const { status = 500, message = "Server error" } = err;
   res.status(status).json({ message });
 });
