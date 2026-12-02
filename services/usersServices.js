@@ -9,7 +9,10 @@ export async function findUserByEmail(email) {
 }
 
 export async function createUser({ email, password }) {
-    const avatarURL = gravatar.url(email);
+    const avatarURL = gravatar.url(email, {
+        s: "250",
+        d: "identicon"
+    }, true);
     const hashedPassword = await bcrypt.hash(password, 10);
     const createdUser = await User.create({
         email,

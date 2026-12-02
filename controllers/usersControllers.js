@@ -1,6 +1,7 @@
 import { findUserByEmail, createUser, comparePassword, generateToken, updateToken, updateUserAvatar } from '../services/usersServices.js';
 import { Jimp } from 'jimp';
 import fs from "node:fs/promises";
+import path from "node:path";
 
 export const updateAvatar = async (req, res, next) => {
     try {
@@ -17,11 +18,11 @@ export const updateAvatar = async (req, res, next) => {
         const userId = req.user._id
         const filename = `${userId}.jpg`;
 
-        const avatarPath = `./public/avatars/${filename}`;
+        const avatarPath = path.join("public", "avatars", filename);
         await image.write(avatarPath);
         await fs.unlink(req.file.path);
 
-        const avatarURL = `/avatars/${filename}`;
+        const avatarURL = path.posix.join("/avatars", filename);
         const updatedUser = await updateUserAvatar({ userId, avatarURL });
         if (!updatedUser) {
             return res.status(401).json({
@@ -54,7 +55,9 @@ export const register = async (req, res, next) => {
         res.status(201).json({
             user: {
                 email: createdUser.email,
-                subscription: createdUser.subscription
+                subscription: createdUser.subscription,
+                avatarURL: createdUser.avatarURL
+
             }
         })
 
