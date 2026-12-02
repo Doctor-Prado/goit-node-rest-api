@@ -1,5 +1,6 @@
 import User from "../models/user.js";
 import bcrypt from 'bcrypt';
+import gravatar from 'gravatar';
 import jwt from "jsonwebtoken";
 
 export async function findUserByEmail(email) {
@@ -8,10 +9,15 @@ export async function findUserByEmail(email) {
 }
 
 export async function createUser({ email, password }) {
+    const avatarURL = gravatar.url(email, {
+        s: "250",
+        d: "identicon"
+    }, true);
     const hashedPassword = await bcrypt.hash(password, 10);
     const createdUser = await User.create({
         email,
-        password: hashedPassword
+        password: hashedPassword,
+        avatarURL
     });
     return createdUser;
 }
@@ -44,4 +50,14 @@ export async function updateToken({ userId, token }) {
 export async function findUserById({ userId }) {
     const user = await User.findById(userId);
     return user;
+}
+
+export async function updateUserAvatar({ userId, avatarURL }) {
+    const updateAvatar = await User.findByIdAndUpdate(userId, {
+        avatarURL
+    }, {
+        returnDocument: "after",
+        runValidators: true
+    });
+    return updateAvatar
 }
