@@ -2,6 +2,7 @@ import User from "../models/user.js";
 import bcrypt from 'bcrypt';
 import gravatar from 'gravatar';
 import jwt from "jsonwebtoken";
+import { nanoid } from "nanoid";
 
 export async function findUserByEmail(email) {
     const user = await User.findOne({ email });
@@ -9,6 +10,7 @@ export async function findUserByEmail(email) {
 }
 
 export async function createUser({ email, password }) {
+    const verificationToken = nanoid();
     const avatarURL = gravatar.url(email, {
         s: "250",
         d: "identicon"
@@ -17,7 +19,8 @@ export async function createUser({ email, password }) {
     const createdUser = await User.create({
         email,
         password: hashedPassword,
-        avatarURL
+        avatarURL,
+        verificationToken
     });
     return createdUser;
 }
@@ -60,4 +63,23 @@ export async function updateUserAvatar({ userId, avatarURL }) {
         runValidators: true
     });
     return updateAvatar
+}
+
+export async function verifyUser({ verificationToken }) {
+    const updatedUser = await User.findOneAndUpdate(
+        {
+            verificationToken,
+            verify: false
+        },
+        {
+            verify: true,
+            verificationToken: null
+        },
+        {
+            returnDocument: "after",
+            runValidators: true
+        }
+    );
+
+    return updatedUser;
 }

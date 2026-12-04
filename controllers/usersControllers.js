@@ -1,7 +1,8 @@
-import { findUserByEmail, createUser, comparePassword, generateToken, updateToken, updateUserAvatar } from '../services/usersServices.js';
+import { findUserByEmail, createUser, comparePassword, generateToken, updateToken, updateUserAvatar, verifyUser } from '../services/usersServices.js';
 import { Jimp } from 'jimp';
 import fs from "node:fs/promises";
 import path from "node:path";
+import sendEmail from "../helpers/sendEmail.js";
 
 export const updateAvatar = async (req, res, next) => {
     try {
@@ -52,12 +53,22 @@ export const register = async (req, res, next) => {
             });
         }
         const createdUser = await createUser({ email, password });
+        const verificationURL = `${process.env.BASE_URL}/users/verify/${createdUser.verificationToken}`;
+        const emailContent = `
+            <h1>Verify your email</h1>
+            <p>Please click the link below to verify your email address:</p>
+            <a href="${verificationURL}">Verify Email</a>
+        `;
+        await sendEmail({
+            to: createdUser.email,
+            subject: "Email Verification",
+            html: emailContent
+        });
         res.status(201).json({
             user: {
                 email: createdUser.email,
                 subscription: createdUser.subscription,
                 avatarURL: createdUser.avatarURL
-
             }
         })
 
@@ -85,6 +96,11 @@ export const login = async (req, res, next) => {
                 message: "Email or password is wrong"
             });
         };
+        if (!user.verify) {
+            return res.status(401).json({
+                message: "Email not verified"
+            });
+        }
         const token = generateToken(user._id);
         const updatedUser = await updateToken({
             userId: user._id,
@@ -136,4 +152,46 @@ export const current = (req, res) => {
         email,
         subscription
     });
+};
+
+export const verifyEmail = async (req, res, next) => {
+    try {
+        const verificationToken = req.params.verificationToken;
+        const updatedUser = await verifyUser({ verificationToken });
+        if (!updatedUser) {
+            return res.status(404).json({ message: "User not found" })
+        } res.status(200).json({ message: "Verification successful" })
+    } catch (error) {
+        next(error)
+    }
+};
+
+
+export const resendVerificationEmail = async (req, res, next) => {
+    try {
+        const { email } = req.body;
+        const user = await findUserByEmail(email);
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+        if (user.verify) {
+            return res.status(400).json({
+                message: "Verification has already been passed"
+            });
+        }
+        const verificationURL = `${process.env.BASE_URL}/users/verify/${user.verificationToken}`;
+        const emailContent = `
+            <h1>Verify your email</h1>
+            <p>Please click the link below to verify your email address:</p>
+            <a href="${verificationURL}">Verify Email</a>
+        `;
+        await sendEmail({
+            to: user.email,
+            subject: "Email Verification",
+            html: emailContent
+        });
+        res.status(200).json({ message: "Verification email sent" });
+    } catch (error) {
+        next(error);
+    }
 };

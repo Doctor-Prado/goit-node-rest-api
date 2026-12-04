@@ -4,12 +4,15 @@ import {
     login,
     logout,
     current,
-    updateAvatar
+    updateAvatar,
+    verifyEmail,
+    resendVerificationEmail
 } from "../controllers/usersControllers.js";
 
 import {
     registerSchema,
-    loginSchema
+    loginSchema,
+    verifyEmailSchema
 } from "../schemas/usersSchemas.js";
 
 import validateBody from "../helpers/validateBody.js";
@@ -27,5 +30,9 @@ usersRouter.post("/logout", authenticate, logout);
 usersRouter.get("/current", authenticate, current);
 
 usersRouter.patch("/avatars", authenticate, upload.single("avatar"), updateAvatar);
+
+usersRouter.get("/verify/:verificationToken", verifyEmail);
+
+usersRouter.post("/verify", validateBody(verifyEmailSchema), resendVerificationEmail);
 
 export default usersRouter;

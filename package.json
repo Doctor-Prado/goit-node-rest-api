@@ -6,6 +6,7 @@
     "dev": "nodemon ./app.js"
   },
   "dependencies": {
+    "@sendgrid/mail": "^8.1.6",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^18.0.10",
@@ -16,7 +17,9 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.12.2",
     "morgan": "^1.10.0",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "nanoid": "^6.0.2",
+    "nodemailer": "^10.6.2"
   },
   "devDependencies": {
     "nodemon": "^3.0.2"
