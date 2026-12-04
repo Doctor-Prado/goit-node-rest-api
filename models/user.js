@@ -21,11 +21,19 @@ const userSchema = new mongoose.Schema({
     },
     avatarURL: {
         type: String
-    }
-}, {
-    versionKey: false
-}
-)
+    },
+    verify: {
+        type: Boolean,
+        default: false,
+    },
+    verificationToken: {
+        type: String,
+        default: null,
+    },
+},
+    {
+        versionKey: false
+    });
 
 const User = mongoose.model("user", userSchema);
 
